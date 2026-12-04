@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" href="data:," />
+<title>TVM Calculator — Understand How Your Money Grows</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+/* =========================================================
+   TVM CALCULATOR — STYLESHEET
+   Design tokens live in :root and drive every component below.
+   ========================================================= */
+
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+
+:root {
+  /* Colour */
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --surface-sunken: #f1efe9;
+  --text-primary: #1c2430;
+  --text-secondary: #66707d;
+  --text-muted: #9aa2ac;
+  --border: #e4e1d8;
+  --border-strong: #d3cfc2;
+  --accent: #0f6e5c;
+  --accent-dark: #0a5445;
+  --accent-soft: #e3f1ec;
+  --danger: #c1443b;
+  --danger-soft: #fbeae8;
+
+  /* Typography */
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Newsreader", "Georgia", serif;
+
+  /* Spacing scale (4px base) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+
+  /* Radius & shadow */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-card: 0 1px 2px rgba(28, 36, 48, 0.04), 0 8px 24px rgba(28, 36, 48, 0.06);
+  --shadow-pop: 0 4px 10px rgba(15, 110, 92, 0.18);
+
+  /* Motion */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14181d;
+    --surface: #1c2128;
+    --surface-sunken: #22282f;
+    --text-primary: #eef1f3;
+    --text-secondary: #a3adb8;
+    --text-muted: #6f7986;
+    --border: #2c333c;
+    --border-strong: #3a4149;
+    --accent: #2bb894;
+    --accent-dark: #7fe0c4;
+    --accent-soft: #1f3a34;
+    --danger: #e5766c;
+    --danger-soft: #3a2422;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14181d;
+  --surface: #1c2128;
+  --surface-sunken: #22282f;
+  --text-primary: #eef1f3;
+  --text-secondary: #a3adb8;
+  --text-muted: #6f7986;
+  --border: #2c333c;
+  --border-strong: #3a4149;
+  --accent: #2bb894;
+  --accent-dark: #7fe0c4;
+  --accent-soft: #1f3a34;
+  --danger: #e5766c;
+  --danger-soft: #3a2422;
+}
+
+/* =========================================================
+   RESET & BASE
+   ========================================================= */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 500; color: var(--text-primary); }
+p { margin: 0; }
+button { font-family: inherit; cursor: pointer; }
+table { border-collapse: collapse; width: 100%; }
+
+a { color: inherit; }
+
+::selection { background: var(--accent-soft); color: var(--accent-dark); }
+
+/* Accessible focus ring, kept visible everywhere */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+.site-header {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--sp-4) var(--sp-5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+
+.brand { display: flex; align-items: center; gap: var(--sp-3); }
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.brand-name { font-size: 17px; font-weight: 600; font-family: var(--font-body); }
+.brand-tag { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+
+.site-nav { display: flex; gap: var(--sp-5); }
+.site-nav a {
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  padding-bottom: 2px;
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+.site-nav a:hover { color: var(--text-primary); border-color: var(--border-strong); }
+
+/* =========================================================
+   SHARED SECTION LAYOUT
+   ========================================================= */
+main { max-width: 1120px; margin: 0 auto; padding: 0 var(--sp-5); }
+
+section { padding: var(--sp-8) 0; border-bottom: 1px solid var(--border); }
+section:last-of-type { border-bottom: none; }
+
+.section-intro { max-width: 620px; margin: 0 auto var(--sp-6); text-align: center; }
+.section-intro h1 { font-size: 34px; margin-bottom: var(--sp-3); }
+.section-intro h2 { font-size: 28px; margin-bottom: var(--sp-3); }
+.section-intro p { color: var(--text-secondary); font-size: 15.5px; }
+
+/* =========================================================
+   TABS
+   ========================================================= */
+.calc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  justify-content: center;
+  margin-bottom: var(--sp-6);
+}
+
+.tab-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: 999px;
+  transition: background 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.tab-btn:hover { border-color: var(--border-strong); color: var(--text-primary); }
+
+.tab-btn.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* =========================================================
+   CALCULATOR LAYOUT (input card + result card)
+   ========================================================= */
+.calc-layout {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: var(--sp-5);
+  align-items: start;
+}
+
+.calc-card, .result-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: var(--sp-6);
+}
+
+/* ---- Input fields ---- */
+.input-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-4);
+}
+
+.field { display: flex; flex-direction: column; gap: var(--sp-1); }
+.field.field-wide { grid-column: 1 / -1; }
+
+.field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.field .field-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: -2px;
+}
+
+.field-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.field-input-wrap .unit {
+  position: absolute;
+  right: var(--sp-3);
+  font-size: 13px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.field input, .field select {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  padding: 10px var(--sp-3);
+  font-size: 14.5px;
+  color: var(--text-primary);
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  font-variant-numeric: tabular-nums;
+}
+
+.field input:focus, .field select:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.field input.has-unit { padding-right: var(--sp-6); }
+
+.field input.is-invalid { border-color: var(--danger); background: var(--danger-soft); }
+
+.field-error {
+  font-size: 12px;
+  color: var(--danger);
+  min-height: 14px;
+}
+
+/* ---- Form actions ---- */
+.form-error {
+  font-size: 13px;
+  color: var(--danger);
+  margin: 0 0 var(--sp-3);
+  min-height: 0;
+}
+.form-error:empty { display: none; }
+
+.form-actions { display: flex; gap: var(--sp-3); }
+
+.btn {
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 12px var(--sp-5);
+  font-size: 14.5px;
+  font-weight: 600;
+  transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease), background 0.2s var(--ease), opacity 0.2s var(--ease);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  flex: 1;
+}
+.btn-primary:hover:not(:disabled) { background: var(--accent-dark); box-shadow: var(--shadow-pop); transform: translateY(-1px); }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { border-color: var(--border-strong); color: var(--text-primary); }
+
+/* ---- Formula box ---- */
+.formula-box { margin-top: var(--sp-5); border-top: 1px solid var(--border); padding-top: var(--sp-4); }
+
+.formula-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: none;
+  border: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  padding: var(--sp-1) 0;
+}
+
+.chevron { transition: transform 0.2s var(--ease); color: var(--text-secondary); }
+.formula-toggle[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+
+.formula-content { padding-top: var(--sp-4); }
+
+.formula-expr {
+  font-family: var(--font-display);
+  font-size: 22px;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-3);
+}
+
+.formula-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.formula-legend li { font-size: 13.5px; color: var(--text-secondary); }
+.formula-legend b { color: var(--text-primary); font-weight: 600; }
+
+/* ---- Result card ---- */
+.result-card { display: flex; flex-direction: column; min-height: 100%; }
+
+.result-empty { margin: auto; text-align: center; padding: var(--sp-6) 0; }
+.result-empty-mark {
+  width: 44px; height: 44px; margin: 0 auto var(--sp-3);
+  display: grid; place-items: center;
+  border-radius: 50%; background: var(--surface-sunken);
+  font-family: var(--font-display); font-size: 20px; color: var(--text-muted);
+}
+.result-empty-title { font-weight: 600; margin-bottom: var(--sp-1); }
+.result-empty-text { font-size: 13.5px; color: var(--text-secondary); max-width: 220px; margin: 0 auto; }
+
+.result-content { animation: result-in 0.35s var(--ease); }
+@keyframes result-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.result-flag {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: var(--sp-4);
+}
+
+.result-label { font-size: 13px; color: var(--text-secondary); margin-bottom: var(--sp-1); }
+.result-value { font-family: var(--font-display); font-size: 40px; line-height: 1.1; color: var(--accent-dark); font-variant-numeric: tabular-nums; word-break: break-word; }
+.result-kind { font-size: 13.5px; color: var(--text-secondary); margin-top: var(--sp-1); margin-bottom: var(--sp-4); }
+
+.result-sentence {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  padding-bottom: var(--sp-4);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--sp-4);
+}
+
+.result-stats { display: grid; gap: var(--sp-3); margin: 0 0 var(--sp-5); }
+.result-stats div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-2); }
+.result-stats dt { font-size: 13px; color: var(--text-secondary); }
+.result-stats dd { margin: 0; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+
+.btn-copy {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  padding: 10px var(--sp-4);
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-top: auto;
+}
+.btn-copy:hover { border-color: var(--accent); color: var(--accent-dark); }
+.btn-copy.is-copied { border-color: var(--accent); color: var(--accent-dark); background: var(--accent-soft); }
+
+/* =========================================================
+   TABLE + CHART
+   ========================================================= */
+.table-chart-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: var(--sp-5);
+  margin-top: var(--sp-6);
+}
+
+.table-card, .chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: var(--sp-5);
+}
+
+.table-card h3, .chart-card h3 { font-size: 15.5px; font-weight: 600; font-family: var(--font-body); margin-bottom: var(--sp-4); }
+
+.table-scroll { overflow-x: auto; }
+
+#growth-table { font-size: 13.5px; min-width: 420px; }
+#growth-table th, #growth-table td {
+  text-align: right;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#growth-table th:first-child, #growth-table td:first-child { text-align: left; }
+#growth-table thead th { color: var(--text-secondary); font-weight: 600; font-size: 12px; text-transform: none; border-bottom: 1px solid var(--border-strong); }
+#growth-table tbody tr:last-child td { font-weight: 700; color: var(--accent-dark); }
+#growth-table tbody tr:hover { background: var(--surface-sunken); }
+
+#growth-chart { width: 100%; height: auto; display: block; }
+
+/* =========================================================
+   HOW IT WORKS — flow diagram
+   ========================================================= */
+.flow-diagram {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.flow-step {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--sp-4);
+  width: 220px;
+  box-shadow: var(--shadow-card);
+}
+
+.flow-index { font-size: 11.5px; font-weight: 600; color: var(--accent-dark); background: var(--accent-soft); padding: 3px 8px; border-radius: 999px; }
+.flow-title { font-family: var(--font-body); font-size: 14.5px; font-weight: 700; margin: var(--sp-3) 0 var(--sp-1); }
+.flow-text { font-size: 13px; color: var(--text-secondary); }
+
+.flow-arrow { align-self: center; color: var(--text-muted); font-size: 20px; }
+
+/* =========================================================
+   ABOUT
+   ========================================================= */
+.about-card {
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: center;
+}
+.about-card h2 { margin-bottom: var(--sp-4); font-size: 26px; }
+.about-card p { color: var(--text-secondary); font-size: 14.5px; margin-bottom: var(--sp-3); }
+.about-note { font-size: 12.5px; color: var(--text-muted); font-style: italic; }
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+.site-footer {
+  text-align: center;
+  padding: var(--sp-5);
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-width: 880px) {
+  .calc-layout { grid-template-columns: 1fr; }
+  .table-chart-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 620px) {
+  .header-inner { padding: var(--sp-4); }
+  main { padding: 0 var(--sp-4); }
+  section { padding: var(--sp-7) 0; }
+  .section-intro h1 { font-size: 27px; }
+  .section-intro h2 { font-size: 22px; }
+  .input-fields { grid-template-columns: 1fr; }
+  .form-actions { flex-direction: column; }
+  .btn-secondary { order: 2; }
+  .result-value { font-size: 32px; }
+  .flow-step { width: 100%; }
+  .flow-arrow { transform: rotate(90deg); }
+  .site-nav { gap: var(--sp-4); }
+}
+
+</style>
+</head>
+<body>
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark">₹</span>
+        <div class="brand-text">
+          <p class="brand-name">TVM Calculator</p>
+          <p class="brand-tag">Understand how your money grows over time.</p>
+        </div>
+      </div>
+      <nav class="site-nav">
+        <a href="#calculator">Calculator</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ CALCULATOR SECTION ============ -->
+    <section class="calculator-section" id="calculator">
+      <div class="section-intro">
+        <h1>Time Value of Money Calculator</h1>
+        <p>Pick a calculation, fill in three or four numbers, and see exactly how your money moves through time — with the table and chart to back it up.</p>
+      </div>
+
+      <!-- Calculation type tabs -->
+      <div class="calc-tabs" id="calc-tabs" role="tablist" aria-label="Calculation type">
+        <button class="tab-btn is-active" data-type="fv" role="tab" aria-selected="true">Future Value</button>
+        <button class="tab-btn" data-type="pv" role="tab" aria-selected="false">Present Value</button>
+        <button class="tab-btn" data-type="ci" role="tab" aria-selected="false">Compound Interest</button>
+        <button class="tab-btn" data-type="fva" role="tab" aria-selected="false">FV of Annuity</button>
+        <button class="tab-btn" data-type="pva" role="tab" aria-selected="false">PV of Annuity</button>
+        <button class="tab-btn" data-type="emi" role="tab" aria-selected="false">Loan EMI</button>
+      </div>
+
+      <div class="calc-layout">
+        <!-- Input card -->
+        <div class="calc-card">
+          <form id="calc-form" novalidate>
+            <div id="input-fields" class="input-fields"><!-- populated by script.js --></div>
+
+            <p class="form-error" id="form-error" role="alert" aria-live="polite"></p>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="calculate-btn">Calculate</button>
+              <button type="button" class="btn btn-secondary" id="reset-btn">Reset</button>
+            </div>
+          </form>
+
+          <div class="formula-box">
+            <button class="formula-toggle" id="formula-toggle" aria-expanded="false">
+              <span>How was this calculated?</span>
+              <span class="chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="formula-content" id="formula-content" hidden>
+              <p class="formula-expr" id="formula-expr">FV = PV × (1 + r)ⁿ</p>
+              <ul class="formula-legend" id="formula-legend"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result card -->
+        <aside class="result-card" id="result-card">
+          <div class="result-empty" id="result-empty">
+            <p class="result-empty-mark">₹</p>
+            <p class="result-empty-title">No result yet</p>
+            <p class="result-empty-text">Fill in the inputs and press Calculate to see your figure here.</p>
+          </div>
+
+          <div class="result-content" id="result-content" hidden>
+            <p class="result-flag" id="result-flag">Calculation completed</p>
+            <p class="result-label" id="result-label">Your Result</p>
+            <p class="result-value" id="result-value">₹0.00</p>
+            <p class="result-kind" id="result-kind">Future Value</p>
+            <p class="result-sentence" id="result-sentence"></p>
+
+            <dl class="result-stats" id="result-stats"><!-- populated by script.js --></dl>
+
+            <button class="btn btn-copy" id="copy-btn" type="button">Copy result</button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Table + Chart -->
+      <div class="table-chart-grid" id="table-chart-grid" hidden>
+        <div class="table-card">
+          <h3 id="table-title">Year-by-year growth</h3>
+          <div class="table-scroll">
+            <table id="growth-table">
+              <thead id="growth-table-head"></thead>
+              <tbody id="growth-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <h3>Investment growth over time</h3>
+          <canvas id="growth-chart" width="600" height="320" role="img" aria-label="Chart of value over time"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HOW IT WORKS SECTION ============ -->
+    <section class="how-section" id="how-it-works">
+      <div class="section-intro">
+        <h2>What is Time Value of Money?</h2>
+        <p>Money available today can be worth more than the same amount in the future, because today's money can be invested and earn returns over time.</p>
+      </div>
+
+      <div class="flow-diagram">
+        <div class="flow-step">
+          <span class="flow-index">Today</span>
+          <p class="flow-title">Present Value</p>
+          <p class="flow-text">The amount you start with, or the value you place on money right now.</p>
+        </div>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <div class="flow-step">
+          <span class="flow-index">Invested</span>
+          <p class="flow-title">Investment</p>
+          <p class="flow-text">That amount is put to work over a number of periods.</p>
+        </div>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <div class="flow-step">
+          <span class="flow-index">Earned</span>
+          <p class="flow-title">Interest</p>
+          <p class="flow-text">Returns accumulate — and, with compounding, start earning on themselves.</p>
+        </div>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <div class="flow-step">
+          <span class="flow-index">Later</span>
+          <p class="flow-title">Future Value</p>
+          <p class="flow-text">What that money has grown into by the end of the period.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ABOUT SECTION ============ -->
+    <section class="about-section" id="about">
+      <div class="about-card">
+        <h2>About this tool</h2>
+        <p>This calculator was built as a college mini-project to demonstrate the core ideas of Time Value of Money — future value, present value, compounding, annuities, and loan repayment — using plain HTML, CSS, and JavaScript, with no frameworks or backend.</p>
+        <p class="about-note">All figures are for educational demonstration only and should not be used as financial advice.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>TVM Calculator · Built with HTML, CSS &amp; JavaScript</p>
+  </footer>
+
+  <script>
+/* =========================================================
+   TVM CALCULATOR — APPLICATION LOGIC
+   Organised in four parts:
+   1. Configuration (per calculation-type field/label data)
+   2. Pure calculation functions (the actual maths)
+   3. Validation
+   4. DOM / rendering (form, result, table, chart)
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   1. CONFIGURATION
+   --------------------------------------------------------- */
+
+const FREQUENCY_OPTIONS = [
+  { value: 1, label: "Annually" },
+  { value: 2, label: "Semi-annually" },
+  { value: 4, label: "Quarterly" },
+  { value: 12, label: "Monthly" },
+];
+
+// Every calculation type the app supports, and the exact inputs it needs.
+const CALC_TYPES = {
+  fv: {
+    title: "Future Value",
+    formula: "FV = PV × (1 + r)ⁿ",
+    legend: [
+      ["PV", "Present Value — the amount you invest today"],
+      ["r", "Interest rate for one compounding period"],
+      ["n", "Total number of compounding periods"],
+    ],
+    fields: [
+      { id: "presentValue", label: "Present Value", unit: "₹", kind: "amount", placeholder: "10,000", hint: "The lump sum you invest today" },
+      { id: "rate", label: "Interest Rate", unit: "% p.a.", kind: "rate", placeholder: "8" },
+      { id: "years", label: "Number of Periods", unit: "years", kind: "years", placeholder: "5" },
+      { id: "freq", label: "Compounding Frequency", kind: "freq" },
+    ],
+  },
+  pv: {
+    title: "Present Value",
+    formula: "PV = FV / (1 + r)ⁿ",
+    legend: [
+      ["FV", "Future Value — the amount you will receive later"],
+      ["r", "Interest (discount) rate for one compounding period"],
+      ["n", "Total number of compounding periods"],
+    ],
+    fields: [
+      { id: "futureValue", label: "Future Value", unit: "₹", kind: "amount", placeholder: "20,000", hint: "The amount you expect to receive later" },
+      { id: "rate", label: "Interest Rate", unit: "% p.a.", kind: "rate", placeholder: "8" },
+      { id: "years", label: "Number of Periods", unit: "years", kind: "years", placeholder: "5" },
+      { id: "freq", label: "Compounding Frequency", kind: "freq" },
+    ],
+  },
+  ci: {
+    title: "Compound Interest",
+    formula: "CI = P × (1 + r)ⁿ − P",
+    legend: [
+      ["P", "Principal — the amount invested"],
+      ["r", "Interest rate for one compounding period"],
+      ["n", "Total number of compounding periods"],
+    ],
+    fields: [
+      { id: "principal", label: "Principal Amount", unit: "₹", kind: "amount", placeholder: "10,000" },
+      { id: "rate", label: "Interest Rate", unit: "% p.a.", kind: "rate", placeholder: "8" },
+      { id: "years", label: "Number of Periods", unit: "years", kind: "years", placeholder: "5" },
+      { id: "freq", label: "Compounding Frequency", kind: "freq" },
+    ],
+  },
+  fva: {
+    title: "Future Value of Annuity",
+    formula: "FV = PMT × [((1 + r)ⁿ − 1) / r]",
+    legend: [
+      ["PMT", "Amount invested at the end of every period"],
+      ["r", "Interest rate for one period"],
+      ["n", "Total number of payments"],
+    ],
+    fields: [
+      { id: "payment", label: "Payment per Period", unit: "₹", kind: "amount", placeholder: "5,000", hint: "Amount invested at the end of each period" },
+      { id: "rate", label: "Interest Rate", unit: "% p.a.", kind: "rate", placeholder: "8" },
+      { id: "years", label: "Number of Periods", unit: "years", kind: "years", placeholder: "5" },
+      { id: "freq", label: "Payment Frequency", kind: "freq" },
+    ],
+  },
+  pva: {
+    title: "Present Value of Annuity",
+    formula: "PV = PMT × [(1 − (1 + r)⁻ⁿ) / r]",
+    legend: [
+      ["PMT", "Amount received at the end of every period"],
+      ["r", "Interest rate for one period"],
+      ["n", "Total number of payments"],
+    ],
+    fields: [
+      { id: "payment", label: "Payment per Period", unit: "₹", kind: "amount", placeholder: "5,000" },
+      { id: "rate", label: "Interest Rate", unit: "% p.a.", kind: "rate", placeholder: "8" },
+      { id: "years", label: "Number of Periods", unit: "years", kind: "years", placeholder: "5" },
+      { id: "freq", label: "Payment Frequency", kind: "freq" },
+    ],
+  },
+  emi: {
+    title: "Loan EMI",
+    formula: "EMI = P × r × (1 + r)ⁿ / [(1 + r)ⁿ − 1]",
+    legend: [
+      ["P", "Loan (principal) amount"],
+      ["r", "Interest rate for one month"],
+      ["n", "Total number of monthly instalments"],
+    ],
+    fields: [
+      { id: "loanAmount", label: "Loan Amount", unit: "₹", kind: "amount", placeholder: "5,00,000" },
+      { id: "rate", label: "Interest Rate", unit: "% p.a.", kind: "rate", placeholder: "9" },
+      { id: "years", label: "Loan Tenure", unit: "years", kind: "years", placeholder: "5" },
+    ],
+  },
+};
+
+// Application state
+let state = { type: "fv", lastResult: null };
+
+/* ---------------------------------------------------------
+   2. PURE CALCULATION FUNCTIONS
+   All rates come in as an annual percentage (e.g. 8 for 8%).
+   `freq` is compounding periods per year.
+   --------------------------------------------------------- */
+
+function calculateFutureValue(presentValue, ratePercent, years, freq) {
+  const r = ratePercent / 100 / freq;
+  const n = years * freq;
+  const futureValue = presentValue * Math.pow(1 + r, n);
+  return { futureValue, interest: futureValue - presentValue, r, n };
+}
+
+function calculatePresentValue(futureValue, ratePercent, years, freq) {
+  const r = ratePercent / 100 / freq;
+  const n = years * freq;
+  const presentValue = futureValue / Math.pow(1 + r, n);
+  return { presentValue, interest: futureValue - presentValue, r, n };
+}
+
+function calculateCompoundInterest(principal, ratePercent, years, freq) {
+  const r = ratePercent / 100 / freq;
+  const n = years * freq;
+  const amount = principal * Math.pow(1 + r, n);
+  return { amount, interest: amount - principal, r, n };
+}
+
+function calculateAnnuityFutureValue(payment, ratePercent, years, freq) {
+  const r = ratePercent / 100 / freq;
+  const n = years * freq;
+  const futureValue = r === 0 ? payment * n : payment * ((Math.pow(1 + r, n) - 1) / r);
+  const totalContributions = payment * n;
+  return { futureValue, totalContributions, interest: futureValue - totalContributions, r, n };
+}
+
+function calculateAnnuityPresentValue(payment, ratePercent, years, freq) {
+  const r = ratePercent / 100 / freq;
+  const n = years * freq;
+  const presentValue = r === 0 ? payment * n : payment * ((1 - Math.pow(1 + r, -n)) / r);
+  const totalPayments = payment * n;
+  return { presentValue, totalPayments, discount: totalPayments - presentValue, r, n };
+}
+
+function calculateEMI(loanAmount, ratePercent, years) {
+  const r = ratePercent / 100 / 12;
+  const n = years * 12;
+  const emi = r === 0 ? loanAmount / n : (loanAmount * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+  const totalPayment = emi * n;
+  return { emi, totalPayment, totalInterest: totalPayment - loanAmount, r, n };
+}
+
+/* ---------------------------------------------------------
+   3. VALIDATION
+   --------------------------------------------------------- */
+
+function validateInputs(type, raw) {
+  const errors = {};
+  const config = CALC_TYPES[type];
+
+  config.fields.forEach((field) => {
+    if (field.kind === "freq") return; // select always has a valid value
+    const value = raw[field.id];
+
+    if (value === "" || value === null || value === undefined) {
+      errors[field.id] = "This field is required.";
+      return;
+    }
+    const num = Number(value);
+    if (Number.isNaN(num)) {
+      errors[field.id] = "Please enter a valid number.";
+      return;
+    }
+    if (field.kind === "amount" && num <= 0) {
+      errors[field.id] = "Please enter an amount greater than zero.";
+    }
+    if (field.kind === "rate") {
+      if (num < 0) errors[field.id] = "Interest rate cannot be negative.";
+      else if (num > 100) errors[field.id] = "Please enter a realistic interest rate.";
+    }
+    if (field.kind === "years") {
+      if (num <= 0) errors[field.id] = "Number of periods must be greater than zero.";
+      else if (num > 100) errors[field.id] = "Please enter a period of 100 years or fewer.";
+    }
+  });
+
+  return { valid: Object.keys(errors).length === 0, errors };
+}
+
+/* ---------------------------------------------------------
+   4. DOM / RENDERING
+   --------------------------------------------------------- */
+
+const els = {
+  tabs: document.getElementById("calc-tabs"),
+  fields: document.getElementById("input-fields"),
+  form: document.getElementById("calc-form"),
+  formError: document.getElementById("form-error"),
+  calculateBtn: document.getElementById("calculate-btn"),
+  resetBtn: document.getElementById("reset-btn"),
+  formulaExpr: document.getElementById("formula-expr"),
+  formulaLegend: document.getElementById("formula-legend"),
+  formulaToggle: document.getElementById("formula-toggle"),
+  formulaContent: document.getElementById("formula-content"),
+  resultEmpty: document.getElementById("result-empty"),
+  resultContent: document.getElementById("result-content"),
+  resultLabel: document.getElementById("result-label"),
+  resultValue: document.getElementById("result-value"),
+  resultKind: document.getElementById("result-kind"),
+  resultSentence: document.getElementById("result-sentence"),
+  resultStats: document.getElementById("result-stats"),
+  copyBtn: document.getElementById("copy-btn"),
+  tableChartGrid: document.getElementById("table-chart-grid"),
+  tableTitle: document.getElementById("table-title"),
+  tableHead: document.getElementById("growth-table-head"),
+  tableBody: document.getElementById("growth-table-body"),
+  chartCanvas: document.getElementById("growth-chart"),
+};
+
+/** Format a number as Indian Rupees, e.g. ₹1,00,000.00 */
+function formatINR(amount) {
+  if (!Number.isFinite(amount)) return "—";
+  return "₹" + amount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function formatPercent(rate) {
+  const pct = rate * 100;
+  return (Number.isInteger(pct) ? pct : Math.round(pct * 100) / 100) + "%";
+}
+
+/** Build the input fields for the currently-selected calculation type. */
+function renderFields(type) {
+  const config = CALC_TYPES[type];
+  els.fields.innerHTML = "";
+
+  config.fields.forEach((field) => {
+    const wrap = document.createElement("div");
+    wrap.className = "field";
+
+    if (field.kind === "freq") {
+      wrap.innerHTML = `
+        <label for="f-${field.id}">${field.label}</label>
+        <select id="f-${field.id}" name="${field.id}">
+          ${FREQUENCY_OPTIONS.map((o) => `<option value="${o.value}">${o.label}</option>`).join("")}
+        </select>
+        <span class="field-error"></span>`;
+    } else {
+      wrap.innerHTML = `
+        <label for="f-${field.id}">${field.label}</label>
+        ${field.hint ? `<span class="field-hint">${field.hint}</span>` : ""}
+        <div class="field-input-wrap">
+          <input type="number" step="any" inputmode="decimal" id="f-${field.id}" name="${field.id}"
+                 class="${field.unit ? "has-unit" : ""}" placeholder="e.g. ${field.placeholder}" />
+          ${field.unit ? `<span class="unit">${field.unit}</span>` : ""}
+        </div>
+        <span class="field-error"></span>`;
+    }
+    els.fields.appendChild(wrap);
+  });
+}
+
+/** Update the collapsible formula section for the current type. */
+function renderFormula(type) {
+  const config = CALC_TYPES[type];
+  els.formulaExpr.textContent = config.formula;
+  els.formulaLegend.innerHTML = config.legend
+    .map(([sym, desc]) => `<li><b>${sym}</b> = ${desc}</li>`)
+    .join("");
+}
+
+/** Read raw string values out of the current form. */
+function readRawInputs(type) {
+  const raw = {};
+  CALC_TYPES[type].fields.forEach((field) => {
+    const el = document.getElementById(`f-${field.id}`);
+    raw[field.id] = field.kind === "freq" ? el.value : el.value.trim();
+  });
+  return raw;
+}
+
+/** Paint per-field error messages and highlight invalid inputs. */
+function paintFieldErrors(type, errors) {
+  CALC_TYPES[type].fields.forEach((field) => {
+    const input = document.getElementById(`f-${field.id}`);
+    const errorEl = input.closest(".field").querySelector(".field-error");
+    if (errors[field.id]) {
+      input.classList.add("is-invalid");
+      errorEl.textContent = errors[field.id];
+    } else {
+      input.classList.remove("is-invalid");
+      errorEl.textContent = "";
+    }
+  });
+}
+
+/** Run the correct maths for the current type, given validated numeric inputs. */
+function runCalculation(type, values) {
+  switch (type) {
+    case "fv": {
+      const r = calculateFutureValue(values.presentValue, values.rate, values.years, values.freq);
+      return {
+        main: r.futureValue,
+        mainLabel: "Future Value",
+        sentence: `An investment of ${formatINR(values.presentValue)} at an annual interest rate of ${values.rate}% for ${values.years} year(s) grows to approximately ${formatINR(r.futureValue)}.`,
+        stats: [
+          ["Initial Amount", formatINR(values.presentValue)],
+          ["Interest Earned", formatINR(r.interest)],
+          ["Interest Rate", values.rate + "% p.a."],
+          ["Time Period", values.years + " year(s)"],
+        ],
+        chart: buildLumpSumSeries(values.presentValue, r.r, r.n, values.freq, values.years),
+      };
+    }
+    case "pv": {
+      const r = calculatePresentValue(values.futureValue, values.rate, values.years, values.freq);
+      return {
+        main: r.presentValue,
+        mainLabel: "Present Value",
+        sentence: `To have ${formatINR(values.futureValue)} in ${values.years} year(s) at an annual interest rate of ${values.rate}%, you would need to invest approximately ${formatINR(r.presentValue)} today.`,
+        stats: [
+          ["Future Value Target", formatINR(values.futureValue)],
+          ["Interest Earned", formatINR(r.interest)],
+          ["Interest Rate", values.rate + "% p.a."],
+          ["Time Period", values.years + " year(s)"],
+        ],
+        chart: buildLumpSumSeries(r.presentValue, r.r, r.n, values.freq, values.years),
+      };
+    }
+    case "ci": {
+      const r = calculateCompoundInterest(values.principal, values.rate, values.years, values.freq);
+      return {
+        main: r.interest,
+        mainLabel: "Interest Earned",
+        sentence: `A principal of ${formatINR(values.principal)} at an annual interest rate of ${values.rate}% for ${values.years} year(s) earns ${formatINR(r.interest)} in compound interest, growing to ${formatINR(r.amount)}.`,
+        stats: [
+          ["Principal", formatINR(values.principal)],
+          ["Total Amount", formatINR(r.amount)],
+          ["Interest Rate", values.rate + "% p.a."],
+          ["Time Period", values.years + " year(s)"],
+        ],
+        chart: buildLumpSumSeries(values.principal, r.r, r.n, values.freq, values.years),
+      };
+    }
+    case "fva": {
+      const r = calculateAnnuityFutureValue(values.payment, values.rate, values.years, values.freq);
+      return {
+        main: r.futureValue,
+        mainLabel: "Future Value",
+        sentence: `Investing ${formatINR(values.payment)} at the end of every period for ${values.years} year(s) at ${values.rate}% p.a. grows to approximately ${formatINR(r.futureValue)}.`,
+        stats: [
+          ["Total Contributions", formatINR(r.totalContributions)],
+          ["Interest Earned", formatINR(r.interest)],
+          ["Interest Rate", values.rate + "% p.a."],
+          ["Time Period", values.years + " year(s)"],
+        ],
+        chart: buildAnnuitySeries(values.payment, r.r, r.n, values.freq, values.years, "fva"),
+      };
+    }
+    case "pva": {
+      const r = calculateAnnuityPresentValue(values.payment, values.rate, values.years, values.freq);
+      return {
+        main: r.presentValue,
+        mainLabel: "Present Value",
+        sentence: `A series of ${formatINR(values.payment)} received at the end of every period for ${values.years} year(s), discounted at ${values.rate}% p.a., is worth approximately ${formatINR(r.presentValue)} today.`,
+        stats: [
+          ["Total Payments", formatINR(r.totalPayments)],
+          ["Discount Applied", formatINR(r.discount)],
+          ["Interest Rate", values.rate + "% p.a."],
+          ["Time Period", values.years + " year(s)"],
+        ],
+        chart: buildAnnuitySeries(values.payment, r.r, r.n, values.freq, values.years, "pva"),
+      };
+    }
+    case "emi": {
+      const r = calculateEMI(values.loanAmount, values.rate, values.years);
+      return {
+        main: r.emi,
+        mainLabel: "Monthly EMI",
+        sentence: `A loan of ${formatINR(values.loanAmount)} at ${values.rate}% p.a. for ${values.years} year(s) results in a monthly instalment of approximately ${formatINR(r.emi)}.`,
+        stats: [
+          ["Loan Amount", formatINR(values.loanAmount)],
+          ["Total Interest Payable", formatINR(r.totalInterest)],
+          ["Total Payment", formatINR(r.totalPayment)],
+          ["Tenure", values.years + " year(s)"],
+        ],
+        chart: buildLoanSeries(values.loanAmount, r.r, r.n, values.years),
+      };
+    }
+    default:
+      throw new Error("Unknown calculation type");
+  }
+}
+
+/* ---- Series builders used by both the table and the chart ---- */
+
+function buildLumpSumSeries(startValue, r, totalPeriods, freq, years) {
+  const rows = [];
+  for (let year = 0; year <= years; year++) {
+    const periodsElapsed = Math.min(year * freq, totalPeriods);
+    const ending = startValue * Math.pow(1 + r, periodsElapsed);
+    const starting = year === 0 ? ending : rows[year - 1].ending;
+    rows.push({ year, starting, interest: ending - starting, ending });
+  }
+  return { rows, columns: ["Year", "Starting Value", "Interest", "Ending Value"] };
+}
+
+function buildAnnuitySeries(payment, r, totalPeriods, freq, years, mode) {
+  const rows = [];
+  let balance = 0;
+  for (let year = 0; year <= years; year++) {
+    if (year === 0) {
+      rows.push({ year, starting: 0, contribution: 0, interest: 0, ending: 0 });
+      continue;
+    }
+    const contribution = payment * freq;
+    const periodsElapsed = year * freq;
+    let newBalance;
+    if (mode === "fva") {
+      // Future value if contributions had run for `periodsElapsed` periods.
+      newBalance = r === 0 ? payment * periodsElapsed : payment * ((Math.pow(1 + r, periodsElapsed) - 1) / r);
+    } else {
+      // Present value of an annuity of `periodsElapsed` payments — telescopes
+      // exactly to the full annuity's present value once year === years.
+      newBalance = r === 0 ? payment * periodsElapsed : payment * ((1 - Math.pow(1 + r, -periodsElapsed)) / r);
+    }
+    const interest = newBalance - balance - contribution;
+    rows.push({ year, starting: balance, contribution, interest, ending: newBalance });
+    balance = newBalance;
+  }
+  const columns =
+    mode === "fva"
+      ? ["Year", "Starting Balance", "Contribution", "Interest", "Ending Balance"]
+      : ["Year", "Present Value So Far", "Payments This Year", "Present Value Added", "Cumulative Present Value"];
+  return { rows, columns };
+}
+
+function buildLoanSeries(principal, monthlyRate, totalMonths, years) {
+  const rows = [];
+  let balance = principal;
+  const emi =
+    monthlyRate === 0 ? principal / totalMonths : (principal * monthlyRate * Math.pow(1 + monthlyRate, totalMonths)) / (Math.pow(1 + monthlyRate, totalMonths) - 1);
+
+  rows.push({ year: 0, starting: principal, principalPaid: 0, interestPaid: 0, ending: principal });
+
+  for (let year = 1; year <= years; year++) {
+    const startingBalance = balance;
+    let yearlyPrincipal = 0;
+    let yearlyInterest = 0;
+    for (let m = 0; m < 12 && balance > 0; m++) {
+      const interestPortion = balance * monthlyRate;
+      const principalPortion = Math.min(emi - interestPortion, balance);
+      balance -= principalPortion;
+      yearlyPrincipal += principalPortion;
+      yearlyInterest += interestPortion;
+    }
+    rows.push({ year, starting: startingBalance, principalPaid: yearlyPrincipal, interestPaid: yearlyInterest, ending: Math.max(balance, 0) });
+  }
+  return { rows, columns: ["Year", "Opening Balance", "Principal Paid", "Interest Paid", "Closing Balance"] };
+}
+
+/* ---- Table rendering ---- */
+
+function generateGrowthTable(type, seriesData) {
+  const { rows, columns } = seriesData;
+  els.tableHead.innerHTML = `<tr>${columns.map((c) => `<th>${c}</th>`).join("")}</tr>`;
+
+  els.tableBody.innerHTML = rows
+    .map((row) => {
+      if (type === "fv" || type === "pv" || type === "ci") {
+        return `<tr><td>${row.year}</td><td>${row.year === 0 ? "—" : formatINR(row.starting)}</td><td>${row.year === 0 ? "—" : formatINR(row.interest)}</td><td>${formatINR(row.ending)}</td></tr>`;
+      }
+      if (type === "fva" || type === "pva") {
+        return `<tr><td>${row.year}</td><td>${row.year === 0 ? "—" : formatINR(row.starting)}</td><td>${row.year === 0 ? "—" : formatINR(row.contribution)}</td><td>${row.year === 0 ? "—" : formatINR(row.interest)}</td><td>${formatINR(row.ending)}</td></tr>`;
+      }
+      // emi
+      return `<tr><td>${row.year}</td><td>${formatINR(row.starting)}</td><td>${row.year === 0 ? "—" : formatINR(row.principalPaid)}</td><td>${row.year === 0 ? "—" : formatINR(row.interestPaid)}</td><td>${formatINR(row.ending)}</td></tr>`;
+    })
+    .join("");
+}
+
+/* ---- Chart rendering (plain canvas, no external library) ---- */
+
+function updateChart(seriesData) {
+  const canvas = els.chartCanvas;
+  const dpr = window.devicePixelRatio || 1;
+  const cssWidth = canvas.parentElement.clientWidth - 0;
+  const cssHeight = 300;
+  canvas.style.width = cssWidth + "px";
+  canvas.style.height = cssHeight + "px";
+  canvas.width = cssWidth * dpr;
+  canvas.height = cssHeight * dpr;
+
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssWidth, cssHeight);
+
+  const values = seriesData.rows.map((r) => r.ending);
+  const labels = seriesData.rows.map((r) => "Y" + r.year);
+
+  const padding = { top: 16, right: 16, bottom: 28, left: 64 };
+  const chartW = cssWidth - padding.left - padding.right;
+  const chartH = cssHeight - padding.top - padding.bottom;
+
+  const maxVal = Math.max(...values, 1);
+  const minVal = Math.min(...values, 0);
+  const range = maxVal - minVal || 1;
+
+  const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#0f6e5c";
+  const gridColor = "#e4e1d8";
+  const textColor = "#66707d";
+
+  const xForIndex = (i) => padding.left + (chartW * i) / Math.max(values.length - 1, 1);
+  const yForValue = (v) => padding.top + chartH - ((v - minVal) / range) * chartH;
+
+  // Horizontal gridlines + y-axis labels
+  ctx.strokeStyle = gridColor;
+  ctx.fillStyle = textColor;
+  ctx.font = "11px Inter, sans-serif";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  const gridLines = 4;
+  for (let g = 0; g <= gridLines; g++) {
+    const v = minVal + (range * g) / gridLines;
+    const y = yForValue(v);
+    ctx.beginPath();
+    ctx.moveTo(padding.left, y);
+    ctx.lineTo(cssWidth - padding.right, y);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillText(formatCompactINR(v), padding.left - 8, y);
+  }
+
+  // X-axis labels (thin out if too many)
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  const step = Math.ceil(labels.length / 8);
+  labels.forEach((label, i) => {
+    if (i % step !== 0 && i !== labels.length - 1) return;
+    ctx.fillText(label, xForIndex(i), cssHeight - padding.bottom + 8);
+  });
+
+  // Area fill
+  ctx.beginPath();
+  values.forEach((v, i) => {
+    const x = xForIndex(i);
+    const y = yForValue(v);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.lineTo(xForIndex(values.length - 1), yForValue(minVal));
+  ctx.lineTo(xForIndex(0), yForValue(minVal));
+  ctx.closePath();
+  ctx.fillStyle = hexToRgba(accent, 0.1);
+  ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  values.forEach((v, i) => {
+    const x = xForIndex(i);
+    const y = yForValue(v);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
+  // Points
+  values.forEach((v, i) => {
+    ctx.beginPath();
+    ctx.arc(xForIndex(i), yForValue(v), 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = accent;
+    ctx.stroke();
+  });
+}
+
+function formatCompactINR(value) {
+  const abs = Math.abs(value);
+  if (abs >= 1e7) return "₹" + (value / 1e7).toFixed(1) + "Cr";
+  if (abs >= 1e5) return "₹" + (value / 1e5).toFixed(1) + "L";
+  if (abs >= 1e3) return "₹" + (value / 1e3).toFixed(1) + "k";
+  return "₹" + Math.round(value);
+}
+
+function hexToRgba(hex, alpha) {
+  const clean = hex.replace("#", "");
+  const bigint = parseInt(clean, 16);
+  const r = (bigint >> 16) & 255;
+  const g = (bigint >> 8) & 255;
+  const b = bigint & 255;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+/* ---- Result panel rendering ---- */
+
+function displayResult(type, result) {
+  const config = CALC_TYPES[type];
+  els.resultEmpty.hidden = true;
+  els.resultContent.hidden = false;
+
+  els.resultLabel.textContent = "Your Result";
+  els.resultValue.textContent = formatINR(result.main);
+  els.resultKind.textContent = result.mainLabel;
+  els.resultSentence.textContent = result.sentence;
+
+  els.resultStats.innerHTML = result.stats
+    .map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`)
+    .join("");
+
+  els.copyBtn.classList.remove("is-copied");
+  els.copyBtn.textContent = "Copy result";
+
+  els.tableChartGrid.hidden = false;
+  els.tableTitle.textContent = type === "emi" ? "Year-by-year loan amortisation" : "Year-by-year growth";
+
+  generateGrowthTable(type, result.chart);
+  updateChart(result.chart);
+
+  state.lastResult = { type, result };
+}
+
+/* ---- Reset ---- */
+
+function resetCalculator() {
+  els.form.reset();
+  renderFields(state.type);
+  els.formError.textContent = "";
+  els.resultEmpty.hidden = false;
+  els.resultContent.hidden = true;
+  els.tableChartGrid.hidden = true;
+  state.lastResult = null;
+}
+
+/* ---- Event wiring ---- */
+
+function switchType(type) {
+  state.type = type;
+  els.tabs.querySelectorAll(".tab-btn").forEach((btn) => {
+    const active = btn.dataset.type === type;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-selected", String(active));
+  });
+  renderFields(type);
+  renderFormula(type);
+  els.formError.textContent = "";
+  els.resultEmpty.hidden = false;
+  els.resultContent.hidden = true;
+  els.tableChartGrid.hidden = true;
+}
+
+els.tabs.addEventListener("click", (e) => {
+  const btn = e.target.closest(".tab-btn");
+  if (!btn) return;
+  switchType(btn.dataset.type);
+});
+
+els.form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const type = state.type;
+  const raw = readRawInputs(type);
+  const { valid, errors } = validateInputs(type, raw);
+
+  paintFieldErrors(type, errors);
+
+  if (!valid) {
+    els.formError.textContent = "Please fix the highlighted fields before calculating.";
+    return;
+  }
+
+  // Convert to numbers for the maths layer.
+  const values = {};
+  CALC_TYPES[type].fields.forEach((field) => {
+    values[field.id] = field.kind === "freq" ? Number(raw[field.id]) : Number(raw[field.id]);
+  });
+
+  try {
+    const result = runCalculation(type, values);
+    if (!Number.isFinite(result.main)) {
+      els.formError.textContent = "These values produce an invalid result. Please check your inputs.";
+      return;
+    }
+    els.formError.textContent = "";
+    displayResult(type, result);
+  } catch (err) {
+    els.formError.textContent = "Something went wrong with that calculation. Please check your inputs.";
+  }
+});
+
+els.resetBtn.addEventListener("click", resetCalculator);
+
+els.formulaToggle.addEventListener("click", () => {
+  const expanded = els.formulaToggle.getAttribute("aria-expanded") === "true";
+  els.formulaToggle.setAttribute("aria-expanded", String(!expanded));
+  els.formulaContent.hidden = expanded;
+});
+
+els.copyBtn.addEventListener("click", async () => {
+  if (!state.lastResult) return;
+  const { result } = state.lastResult;
+  const text = `${result.mainLabel}: ${formatINR(result.main)}\n${result.sentence}`;
+  try {
+    await navigator.clipboard.writeText(text);
+    els.copyBtn.textContent = "Copied ✓";
+    els.copyBtn.classList.add("is-copied");
+    setTimeout(() => {
+      els.copyBtn.textContent = "Copy result";
+      els.copyBtn.classList.remove("is-copied");
+    }, 1800);
+  } catch {
+    els.formError.textContent = "Could not copy automatically — please select and copy manually.";
+  }
+});
+
+window.addEventListener("resize", () => {
+  if (state.lastResult) updateChart(state.lastResult.result.chart);
+});
+
+/* ---- Init ---- */
+
+renderFields(state.type);
+renderFormula(state.type);
+
+</script>
+</body>
+</html>
